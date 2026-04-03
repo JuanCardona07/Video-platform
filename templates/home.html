@@ -1,0 +1,66 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plataforma de Videos</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+    <header>
+        <h1>Plataforma de Videos</h1>
+        <p>Explora videos subidos y transmisiones en vivo</p>
+    </header>
+
+    <div class="container">
+
+        {% if user.is_authenticated %}
+            <div style="margin-bottom: 15px;">
+                <span>Hola, {{ user.username }}</span>
+
+                <form method="POST" action="{% url 'logout' %}" style="display:inline; margin-left: 10px;">
+                    {% csrf_token %}
+                    <button type="submit">Cerrar sesión</button>
+                </form>
+            </div>
+
+            <a class="back-link" href="{% url 'subir_video' %}">+ Subir un nuevo video</a>
+        {% else %}
+            <p>
+                <a href="{% url 'login' %}">Iniciar sesión</a> |
+                <a href="{% url 'registro' %}">Registrarse</a>
+            </p>
+        {% endif %}
+
+        <div class="video-grid">
+            {% for video in videos %}
+                <div class="video-card">
+                    <a href="{% url 'detalle_video' video.id %}">
+                        {% if video.miniatura %}
+                            <img src="{{ video.miniatura.url }}" alt="{{ video.titulo }}">
+                        {% endif %}
+                        <h2>{{ video.titulo }}</h2>
+                    </a>
+
+                    <p>{{ video.descripcion|truncatechars:100 }}</p>
+
+                    <p>
+                        <strong>Subido por:</strong>
+                        {% if video.usuario %}
+                            {{ video.usuario.username }}
+                        {% else %}
+                            Usuario desconocido
+                        {% endif %}
+                    </p>
+
+                    <p><strong>Tipo:</strong> {{ video.get_tipo_display }}</p>
+                    <p><strong>Fecha:</strong> {{ video.fecha_subida }}</p>
+                </div>
+            {% empty %}
+                <p>No hay videos publicados todavía.</p>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>

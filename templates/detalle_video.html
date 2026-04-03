@@ -1,0 +1,84 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ video.titulo }}</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+    <header>
+        <h1>{{ video.titulo }}</h1>
+    </header>
+
+    <div class="container">
+        <a class="back-link" href="{% url 'home' %}">← Volver al inicio</a>
+
+        <div class="video-detail">
+            <p>
+                <strong>Subido por:</strong>
+                {% if video.usuario %}
+                    {{ video.usuario.username }}
+                {% else %}
+                    Usuario desconocido
+                {% endif %}
+            </p>
+
+            <p><strong>Tipo:</strong> {{ video.get_tipo_display }}</p>
+            <p><strong>Fecha de subida:</strong> {{ video.fecha_subida }}</p>
+            <p>{{ video.descripcion }}</p>
+
+            {% if user.is_authenticated and video.usuario == user %}
+                <p>
+                    <a class="action-link" href="{% url 'editar_video' video.id %}">Editar video</a>
+                    <a class="action-link" href="{% url 'eliminar_video' video.id %}">Eliminar video</a>
+                </p>
+            {% endif %}
+
+            {% if video.archivo_video %}
+                <video controls>
+                    <source src="{{ video.archivo_video.url }}" type="video/mp4">
+                    Tu navegador no soporta video HTML5.
+                </video>
+            {% elif video.url_video %}
+                <p>
+                    <a href="{{ video.url_video }}" target="_blank">Ver video externo</a>
+                </p>
+            {% elif video.miniatura %}
+                <img src="{{ video.miniatura.url }}" alt="{{ video.titulo }}">
+            {% else %}
+                <p>Este video no tiene archivo ni URL disponible.</p>
+            {% endif %}
+        </div>
+
+        <div class="video-detail" style="margin-top: 30px;">
+            <h2>Deja un comentario</h2>
+
+            {% if user.is_authenticated %}
+                <form method="POST">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button type="submit">Publicar comentario</button>
+                </form>
+            {% else %}
+                <p>Debes <a href="{% url 'login' %}">iniciar sesión</a> para comentar.</p>
+            {% endif %}
+        </div>
+
+        <div class="video-detail" style="margin-top: 30px;">
+            <h2>Comentarios</h2>
+
+            {% for comentario in comentarios %}
+                <div style="margin-bottom: 20px; border-bottom: 1px solid #ddd; padding-bottom: 10px;">
+                    <p><strong>{{ comentario.nombre }}</strong></p>
+                    <p>{{ comentario.texto }}</p>
+                    <p><small>{{ comentario.fecha_creacion }}</small></p>
+                </div>
+            {% empty %}
+                <p>Aún no hay comentarios en este video.</p>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>
